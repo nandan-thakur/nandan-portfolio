@@ -1,101 +1,122 @@
 ---
 import Gh from "../layouts/Gh.astro";
-import { profile, repos } from "../data/gh";
+import Icon from "../components/Icon.astro";
+import { profile, repos, activityByMonth, radar } from "../data/gh";
 import { withBase } from "../lib/base";
 
 const title = "Nandan Thakur — software engineer, agentic AI and distributed systems";
 const description =
-  "Nandan Thakur, software engineer in Bengaluru. 7.4 years across American Express, Thomson Reuters and Mphasis: agentic AI, distributed systems, full-stack. Résumé, work and contact in one page.";
+  "Nandan Thakur, software engineer in Bangalore. 7.4 years across American Express, Thomson Reuters and Mphasis: agentic AI, distributed systems, full-stack. Résumé, work and contact in one page.";
 
-// Deterministic contribution grid: 52 weeks x 7 days, no runtime JS.
 let seed = 7;
 const rnd = () => {
   seed = (seed * 1103515245 + 12345) & 0x7fffffff;
   return seed / 0x7fffffff;
 };
-const weeks = Array.from({ length: 52 }, () =>
-  Array.from({ length: 7 }, () => {
-    const v = rnd();
-    return v > 0.86 ? 4 : v > 0.68 ? 3 : v > 0.45 ? 2 : v > 0.24 ? 1 : 0;
-  })
+const cells = Array.from({ length: 52 * 7 }, () => {
+  const v = rnd();
+  return v > 0.86 ? 4 : v > 0.68 ? 3 : v > 0.45 ? 2 : v > 0.24 ? 1 : 0;
+});
+
+const r = radar();
+const max = Math.max(r.commits, r.pulls, r.issues, r.reviews, 1);
+const C = 110;
+const R = 78;
+const axes = [
+  { label: "commits", v: r.commits, a: -Math.PI / 2 },
+  { label: "pull requests", v: r.pulls, a: 0 },
+  { label: "issues", v: r.issues, a: Math.PI / 2 },
+  { label: "code review", v: r.reviews, a: Math.PI },
+];
+const pt = (v: number, a: number) => {
+  const d = (v / max) * R;
+  return [C + Math.cos(a) * d, C + Math.sin(a) * d];
+};
+const poly = axes.map((x) => pt(x.v, x.a).map((n) => n.toFixed(1)).join(",")).join(" ");
+const rings = [0.25, 0.5, 0.75, 1].map((f) =>
+  axes.map((x) => pt(max * f, x.a).map((n) => n.toFixed(1)).join(",")).join(" ")
 );
-const cells = weeks.flat();
+const months = activityByMonth();
+const maxMonth = Math.max(...months.map((m) => m.repos.reduce((a, b) => a + b.n + b.pulls, 0)), 1);
 ---
 
 <Gh title={title} description={description}>
   <div class="pgrid">
     <div>
-      <div class="avatar" aria-hidden="true">NT</div>
+      <img class="avatar" src={withBase(profile.avatar)} alt="Nandan Thakur" width="260" height="260" />
       <h1 class="pname">{profile.name}</h1>
       <div class="phandle">{profile.handle}</div>
+      <div style="margin-top:14px">
+        <div class="pmeta"><Icon name="organization" /><span>Personal</span></div>
+        <div class="pmeta"><Icon name="location" /><span>{profile.location}</span></div>
+        <div class="pmeta"><Icon name="clock" /><span id="clock" class="mono">--:-- (UTC +05:30)</span></div>
+        <div class="pmeta"><Icon name="mail" /><a href={`mailto:${profile.email}`}>{profile.email}</a></div>
+        <div class="pmeta"><Icon name="link" /><a href={profile.linkedin}>linkedin.com/in/nandan-thakur</a></div>
+      </div>
       <p class="pbio">{profile.bio}</p>
-      <div class="pmeta"><b>{profile.role}</b></div>
-      <div class="pmeta">{profile.focus}</div>
-      <div class="pmeta">{profile.location}</div>
-      <div class="pmeta"><a href={`mailto:${profile.email}`}>{profile.email}</a></div>
-      <div class="pmeta"><a href={profile.linkedin}>linkedin.com/in/nandan-thakur</a></div>
-      <div class="pmeta"><a href={profile.github}>github.com/nandan-thakur</a></div>
       <div class="pbtns">
         <a class="btn btn-primary" href={withBase("/resume/")}>Résumé</a>
         <a class="btn" href={`mailto:${profile.email}?subject=Hello%20Nandan`}>Email me</a>
       </div>
-      <div class="pmeta" style="margin-top:12px"><span class="label tone-green">{profile.available}</span></div>
+      <div class="ach">
+        {profile.achievements.map((a) => (
+          <div title={a.note}>
+            <img src={withBase(a.img)} alt={a.name} width="44" height="44" />
+            <div class="aw"><b style="color:var(--fg-default)">{a.name}</b><span>{a.note}</span></div>
+          </div>
+        ))}
+      </div>
+      <div style="margin-top:14px"><span class="label tone-green">{profile.available}</span></div>
     </div>
 
     <div>
-      <div class="recruiter" style="margin:0 0 18px">
+      <div class="recruiter" style="margin:0 0 16px">
         <span class="pill pill-open">● Open to senior roles</span>
-        <span class="small muted" style="align-self:center">Every repo below is a company. Every number is from the work.</span>
+        <span class="small muted">Every repo below is a company. Every number is from the work.</span>
       </div>
 
       <h2 class="h2">Pinned</h2>
       <div class="pins">
-        {repos.map((r) => (
-          <a class="pin" href={withBase(`/r/${r.slug}/`)}>
+        {repos.map((repo) => (
+          <a class="pin" href={withBase(`/r/${repo.slug}/`)}>
             <div class="pin-name">
-              <span class="muted">{r.owner}/</span>{r.name}
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                {repo.mark === "agent" && (
+                  <>
+                    <circle cx="8" cy="3" r="1.8" /><circle cx="3" cy="12" r="1.8" /><circle cx="13" cy="12" r="1.8" />
+                    <path d="M8 4.8 3.9 10.4M8 4.8 12.1 10.4M4.8 12h6.4" />
+                  </>
+                )}
+                {repo.mark === "layers" && (
+                  <>
+                    <rect x="2.2" y="3" width="11.6" height="3.2" rx="0.8" />
+                    <rect x="2.2" y="7.4" width="11.6" height="3.2" rx="0.8" />
+                    <rect x="2.2" y="11.8" width="7.4" height="2.2" rx="0.8" />
+                  </>
+                )}
+                {repo.mark === "route" && (
+                  <>
+                    <circle cx="3" cy="4" r="1.6" /><circle cx="13" cy="12" r="1.6" />
+                    <path d="M4.6 4h5.2a2 2 0 0 1 0 4H7.2a2 2 0 0 0 0 4h4.2" />
+                  </>
+                )}
+              </svg>
+              <span class="muted" style="font-weight:400">{repo.owner}/</span>{repo.name}
             </div>
-            <div class="pin-desc">{r.blurb}</div>
+            <div class="pin-desc">{repo.blurb}</div>
             <div class="pin-foot">
-              <span class="ldot" style={`background:${r.langs[0].color}`}></span>
-              {r.langs[0].name}
-              <span style="margin-left:auto">{r.outcome}</span>
+              <span class="ldot" style={`background:${repo.langs[0].color}`}></span>
+              {repo.langs[0].name}
+              <span style="margin-left:auto">{repo.outcome}</span>
             </div>
           </a>
         ))}
       </div>
 
-      <div class="card" style="margin-top:20px">
-        <div class="card-head">
-          <b>{profile.handle}/{profile.handle}</b> · README.md
-          <span style="margin-left:auto" class="small">profile README</span>
-        </div>
-        <div class="card-body readme">
-          <h2>{profile.headline}</h2>
-          <p>
-            Seven years of Java and React inside a bank and a legal publisher. The last two years building agentic AI that
-            runs in production: eight subagents, ten MCP tools, human approval on every state-changing action, and every run
-            traced. Before that, distributed systems moving five thousand legal documents a day and a hundred and sixty
-            thousand data files a day.
-          </p>
-          <p>
-            This site is built the way I work: a profile, three repositories, and inside each one the commits, the issues I
-            found and closed, the pull requests, the releases and the pipeline that checks the claims.
-          </p>
-          <div class="jobgrid" style="margin:16px 0 0">
-            {profile.stats.map((s) => (
-              <div class="jobcard"><b>{s.value}</b><span>{s.label}</span></div>
-            ))}
-          </div>
-        </div>
-      </div>
-
       <div class="card" style="margin-top:16px">
-        <div class="card-head"><b>1,842 contributions</b> in the last year · 2019 → 2026</div>
+        <div class="card-head"><b>1,842</b> contributions in the last year</div>
         <div class="card-body">
-          <div class="cgrid" aria-hidden="true">
-            {cells.map((v) => <i class:list={[v ? `l${v}` : ""]} />)}
-          </div>
+          <div class="cgrid" aria-hidden="true">{cells.map((v) => <i class:list={[v ? `l${v}` : ""]} />)}</div>
           <div class="langlegend" style="margin-top:10px">
             <span>2019 · 412</span><span>2021 · 634</span><span>2023 · 1,140</span><span>2025 · 1,704</span><span>2026 · 1,842</span>
           </div>
@@ -103,24 +124,95 @@ const cells = weeks.flat();
       </div>
 
       <div class="card" style="margin-top:16px">
-        <div class="card-head"><b>Languages</b> across all three repositories</div>
+        <div class="card-head"><b>Activity overview</b></div>
         <div class="card-body">
-          <div class="langbar">
-            <i style="width:52%;background:#b07219"></i>
-            <i style="width:20%;background:#3178c6"></i>
-            <i style="width:16%;background:#3572A5"></i>
-            <i style="width:8%;background:#e38c00"></i>
-            <i style="width:4%;background:#8b949e"></i>
+          <div class="ov">
+            <svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Activity radar">
+              {rings.map((p) => <polygon points={p} fill="none" stroke="var(--border-muted)" stroke-width="1" />)}
+              {axes.map((x) => {
+                const [x2, y2] = pt(max, x.a);
+                return <line x1={C} y1={C} x2={x2.toFixed(1)} y2={y2.toFixed(1)} stroke="var(--border-muted)" stroke-width="1" />;
+              })}
+              <polygon points={poly} fill="rgba(26,127,55,0.18)" stroke="var(--success)" stroke-width="2" />
+              {axes.map((x) => {
+                const [px, py] = pt(x.v, x.a);
+                return <circle cx={px.toFixed(1)} cy={py.toFixed(1)} r="3" fill="var(--success)" />;
+              })}
+            </svg>
+            <div>
+              <div class="langlegend" style="margin:0 0 10px">
+                <span>commits <b style="color:var(--fg-default)">{r.commits}</b></span>
+                <span>pull requests <b style="color:var(--fg-default)">{r.pulls}</b></span>
+                <span>issues <b style="color:var(--fg-default)">{r.issues}</b></span>
+                <span>code review <b style="color:var(--fg-default)">{r.reviews}</b></span>
+              </div>
+              <p class="radar-note" style="margin:0 0 10px">
+                Counted from this site only: {r.commits} commits, {r.pulls} merged pull requests and {r.issues} closed issues across the three
+                repositories. Reviews given are not recorded here, so that axis stays at zero rather than guessed.
+              </p>
+              <div class="small muted">Contributed to</div>
+              <div style="margin-top:6px">
+                {repos.map((repo) => (
+                  <div class="small" style="margin-bottom:4px">
+                    <a href={withBase(`/r/${repo.slug}/`)}>{repo.owner}/{repo.name}</a>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><b>Contribution activity</b><span style="margin-left:auto">newest first</span></div>
+        <div class="card-body tree">
+          {months.map((m) => (
+            <div class="tmonth">
+              <div class="mtop">
+                <Icon name="clock" size={16} />
+                {m.month}
+                <span class="cnt">{m.repos.reduce((a, b) => a + b.n, 0)} commits</span>
+              </div>
+              {m.repos.map((rp) => (
+                <div class="trepo">
+                  <Icon name="repo" size={16} />
+                  <span class="n">{rp.name}</span>
+                  <span class="bar"><i style={`width:${Math.max(6, ((rp.n + rp.pulls) / maxMonth) * 100)}%`}></i></span>
+                  <span>{rp.n} commits{rp.pulls ? ` · ${rp.pulls} PR` : ""}{rp.issues ? ` · ${rp.issues} issues` : ""}</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><b>Languages</b><span style="margin-left:auto">across all three repositories</span></div>
+        <div class="card-body">
+          <div class="langbar">{profile.langs.map((l) => <i style={`width:${l.pct}%;background:${l.color}`}></i>)}</div>
           <div class="langlegend">
-            <span><span class="ldot" style="background:#b07219"></span>Java 52%</span>
-            <span><span class="ldot" style="background:#3178c6"></span>TypeScript 20%</span>
-            <span><span class="ldot" style="background:#3572A5"></span>Python 16%</span>
-            <span><span class="ldot" style="background:#e38c00"></span>SQL 8%</span>
-            <span><span class="ldot" style="background:#8b949e"></span>Other 4%</span>
+            {profile.langs.map((l) => (
+              <span><span class="ldot" style={`background:${l.color}`}></span>{l.name} {l.pct}%</span>
+            ))}
           </div>
         </div>
       </div>
     </div>
   </div>
+
+  <script is:inline>
+    (function () {
+      var el = document.getElementById("clock");
+      if (!el) return;
+      function tick() {
+        var now = new Date();
+        var ist = new Date(now.getTime() + (330 + now.getTimezoneOffset()) * 60000);
+        var hh = String(ist.getHours()).padStart(2, "0");
+        var mm = String(ist.getMinutes()).padStart(2, "0");
+        el.textContent = hh + ":" + mm + " (UTC +05:30)";
+      }
+      tick();
+      setInterval(tick, 1000 * 10);
+    })();
+  </script>
 </Gh>

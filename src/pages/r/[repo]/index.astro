@@ -17,7 +17,13 @@ const description = `${repo.company} — ${repo.role} (${repo.period}). ${repo.b
         <div class="card-head"><b>README.md</b><span style="margin-left:auto">{repo.company}</span></div>
         <div class="card-body readme">
           <h2>{repo.readme.heading}</h2>
-          {repo.readme.body.map((p) => <p>{p}</p>)}
+          {repo.readme.sections.map((sec) => (
+            <>
+              <h3>{sec.h}</h3>
+              {sec.p?.map((t) => <p>{t}</p>)}
+              {sec.list && <ul>{sec.list.map((li) => <li>{li}</li>)}</ul>}
+            </>
+          ))}
           <div class="jobgrid" style="margin-top:16px">
             <div class="jobcard"><b>{repo.period}</b><span>period</span></div>
             <div class="jobcard"><b>{repo.langs[0].name} · {repo.langs[0].pct}%</b><span>main language</span></div>
@@ -54,7 +60,7 @@ const description = `${repo.company} — ${repo.role} (${repo.period}). ${repo.b
     <aside>
       <div class="side-box">
         <h3>About</h3>
-        <p class="small" style="margin:0 0 10px">{repo.blurb}</p>
+        {repo.about.map((t) => <p class="small" style="margin:0 0 10px">{t}</p>)}
         <div class="kv"><span>Role</span><b>{repo.role}</b></div>
         <div class="kv"><span>Period</span><b>{repo.period}</b></div>
         <div class="kv"><span>Result</span><b>{repo.outcome}</b></div>

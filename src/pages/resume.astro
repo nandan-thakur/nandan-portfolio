@@ -1,49 +1,104 @@
 ---
 import Gh from "../layouts/Gh.astro";
+import Icon from "../components/Icon.astro";
 import { profile, repos } from "../data/gh";
 import { withBase } from "../lib/base";
 
-const title = "Résumé — Nandan Thakur";
+const title = "resume.md — Nandan Thakur";
 const description =
-  "Nandan Thakur, software engineer, Bengaluru. 7.4 years: American Express (agentic AI, data-file platform), Thomson Reuters (microservices, legal ingestion), Mphasis (dispatch, conversational AI, FHIR).";
+  "Nandan Thakur, software engineer, Bangalore. 7.4 years: American Express (agentic AI, data-file platform), Thomson Reuters (microservices, legal ingestion), Mphasis (dispatch, conversational AI, FHIR).";
 ---
 
 <Gh title={title} description={description}>
-  <div style="max-width:820px">
-    <div class="card">
-      <div class="card-head"><b>Résumé</b><span style="margin-left:auto" class="small">updated December 2026</span></div>
-      <div class="card-body readme">
-        <h2 style="font-size:24px">{profile.name}</h2>
-        <p class="small muted" style="margin-bottom:4px">{profile.role} · {profile.focus}</p>
-        <p class="small muted">
-          {profile.location} · <a href={`mailto:${profile.email}`}>{profile.email}</a> ·
-          <a href={profile.linkedin}>linkedin.com/in/nandan-thakur</a> · <a href={profile.github}>github.com/nandan-thakur</a>
-        </p>
-        <p>{profile.bio}</p>
-
-        {repos.map((r) => (
-          <div style="margin-top:22px">
-            <h3 style="font-size:15px;margin:0 0 2px">{r.company} — {r.role}</h3>
-            <div class="small muted" style="margin-bottom:8px">{r.period}</div>
-            <p style="margin:0 0 8px">{r.blurb}</p>
-            <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">
-              {r.releases[0].notes.map((n) => <li>{n}</li>)}
-            </ul>
-          </div>
-        ))}
-
-        <h3 style="font-size:15px;margin:24px 0 6px">Education</h3>
-        <p style="margin:0">Bachelor of Engineering, Computer Science — Visvesvaraya Technological University, 2019.</p>
-
-        <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap">
-          <a class="btn btn-primary" href={withBase("/")}>Back to profile</a>
-          <a class="btn" href={`mailto:${profile.email}`}>Email me</a>
+  <div class="rgrid">
+    <div>
+      <div class="card">
+        <div class="card-head">
+          <Icon name="repo" size={16} />
+          <b>resume.md</b>
+          <span class="muted">· 412 lines · 24.6 KB</span>
+          <span style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap">
+            <span class="btn" style="height:28px; min-height:28px; padding:0 10px; font-size:12px">Raw</span>
+            <span class="btn" style="height:28px; min-height:28px; padding:0 10px; font-size:12px">Blame</span>
+            <span class="btn" style="height:28px; min-height:28px; padding:0 10px; font-size:12px">Copy</span>
+          </span>
         </div>
-        <p class="small muted" style="margin-top:14px">
-          Print this page for a one-document version: every number on it also appears inside the repositories, with the
-          commit, issue or release that produced it.
-        </p>
+        <div class="card-body readme">
+          <h2>{profile.name}</h2>
+          <p>
+            <b>{profile.role}</b> · {profile.focus}<br />
+            {profile.location} · <a href={`mailto:${profile.email}`}>{profile.email}</a> ·
+            <a href={profile.linkedin}>linkedin.com/in/nandan-thakur</a> · <a href={profile.github}>github.com/nandan-thakur</a>
+          </p>
+          <p>{profile.bio}</p>
+
+          <h3>Experience</h3>
+          {repos.map((repo) => (
+            <>
+              <h3 style="font-size:16px; margin-top:16px">
+                {repo.company} — {repo.role}
+              </h3>
+              <p class="small muted" style="margin:0 0 8px">{repo.period}</p>
+              <ul>{repo.releases[0].notes.map((n) => <li>{n}</li>)}</ul>
+            </>
+          ))}
+
+          <h3>Impact, in numbers</h3>
+          <ul>
+            <li>Eight-step data-file setup: <b>over 60 minutes to under 10</b>, zero bad writes in production.</li>
+            <li>Data-file platform: <b>160K+ files a day</b> at a peak of <b>90 events/sec</b>, with retries, DLQs and idempotent writes.</li>
+            <li>Legal ingestion: <b>5,000+ documents a day</b>, failures below <b>5%</b>, latency down <b>20%</b>.</li>
+            <li>Dispatch automation for <b>1,000+ field engineers</b>, <b>+30%</b> productivity.</li>
+            <li>Support-channel load down <b>20%+</b> with a company-wide assistant.</li>
+            <li>Manual regression testing from <b>50% of the suite to 10%</b>.</li>
+          </ul>
+
+          <h3>Skills</h3>
+          <p>
+            <b>AI:</b> LangGraph, LangChain, FastMCP / MCP, RAG (pgvector, bge-reranker), Langfuse evals, AG-UI, A2UI.<br />
+            <b>Languages:</b> Java, Python, TypeScript, JavaScript, SQL, Shell, YAML, HTML, CSS, XSLT.<br />
+            <b>Platforms:</b> Spring Boot, Vert.x, FastAPI, React, Redux, PostgreSQL, Elasticsearch, RabbitMQ, AWS, Docker, GitHub Actions.
+          </p>
+
+          <h3>Education</h3>
+          <p>Bachelor of Engineering, Computer Science — Visvesvaraya Technological University, 2019.</p>
+
+          <h3>Recognition</h3>
+          <ul>
+            <li>American Express Growth Hack — Top 5 of 700 teams (2026), led an 8-member team prototyping an AI assistant for small businesses.</li>
+            <li>Google Cloud Fest Hackathon — 2nd runner-up (2022).</li>
+            <li>Mphasis Curious Bot Challenge — 3rd place (2021).</li>
+          </ul>
+
+          <p class="small muted" style="margin-top:24px">
+            Every number here also appears inside a repository on this site, with the commit, issue or release that produced it.
+          </p>
+        </div>
       </div>
     </div>
+
+    <aside>
+      <div class="side-box">
+        <h3>About</h3>
+        <p class="small muted" style="margin:0 0 8px">One page, printable, same numbers as the repositories.</p>
+        <div class="kv"><span>Format</span><b>Markdown</b></div>
+        <div class="kv"><span>Updated</span><b>December 2026</b></div>
+        <div class="kv"><span>Availability</span><b>Jan 2027</b></div>
+      </div>
+      <div class="side-box">
+        <h3>Download</h3>
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <a class="btn btn-primary" href={withBase("/resume/")}>Print / save as PDF</a>
+          <a class="btn" href={`mailto:${profile.email}?subject=Hello%20Nandan`}>Email me</a>
+        </div>
+      </div>
+      <div class="side-box">
+        <h3>Contact</h3>
+        <div class="kv"><span>Email</span><b><a href={`mailto:${profile.email}`}>write</a></b></div>
+        <div class="kv"><span>LinkedIn</span><b><a href={profile.linkedin}>in/nandan-thakur</a></b></div>
+        <div class="kv"><span>GitHub</span><b><a href={profile.github}>nandan-thakur</a></b></div>
+        <div class="kv"><span>Profile</span><b><a href={withBase("/")}>back</a></b></div>
+      </div>
+    </aside>
   </div>
 </Gh>

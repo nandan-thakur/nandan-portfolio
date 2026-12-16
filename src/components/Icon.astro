@@ -1,0 +1,20 @@
+---
+import { icons } from "./icons";
+interface Props {
+  name: string;
+  size?: number;
+  cls?: string;
+}
+const { name, size = 16, cls = "" } = Astro.props;
+const inner = icons[name] ?? icons.link;
+---
+
+<svg
+  class:list={["octicon", cls]}
+  width={size}
+  height={size}
+  viewBox="0 0 16 16"
+  fill="currentColor"
+  aria-hidden="true"
+  set:html={inner}
+/>
