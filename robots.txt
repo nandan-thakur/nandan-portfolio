@@ -1,0 +1,4 @@
+User-agent: *
+Allow: *
+
+Sitemap: https://nandan-thakur.github.io/google-portfolio/sitemap-index.xml
