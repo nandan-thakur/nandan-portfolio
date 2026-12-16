@@ -1,0 +1,49 @@
+---
+import Gh from "../layouts/Gh.astro";
+import { profile, repos } from "../data/gh";
+import { withBase } from "../lib/base";
+
+const title = "Résumé — Nandan Thakur";
+const description =
+  "Nandan Thakur, software engineer, Bengaluru. 7.4 years: American Express (agentic AI, data-file platform), Thomson Reuters (microservices, legal ingestion), Mphasis (dispatch, conversational AI, FHIR).";
+---
+
+<Gh title={title} description={description}>
+  <div style="max-width:820px">
+    <div class="card">
+      <div class="card-head"><b>Résumé</b><span style="margin-left:auto" class="small">updated December 2026</span></div>
+      <div class="card-body readme">
+        <h2 style="font-size:24px">{profile.name}</h2>
+        <p class="small muted" style="margin-bottom:4px">{profile.role} · {profile.focus}</p>
+        <p class="small muted">
+          {profile.location} · <a href={`mailto:${profile.email}`}>{profile.email}</a> ·
+          <a href={profile.linkedin}>linkedin.com/in/nandan-thakur</a> · <a href={profile.github}>github.com/nandan-thakur</a>
+        </p>
+        <p>{profile.bio}</p>
+
+        {repos.map((r) => (
+          <div style="margin-top:22px">
+            <h3 style="font-size:15px;margin:0 0 2px">{r.company} — {r.role}</h3>
+            <div class="small muted" style="margin-bottom:8px">{r.period}</div>
+            <p style="margin:0 0 8px">{r.blurb}</p>
+            <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">
+              {r.releases[0].notes.map((n) => <li>{n}</li>)}
+            </ul>
+          </div>
+        ))}
+
+        <h3 style="font-size:15px;margin:24px 0 6px">Education</h3>
+        <p style="margin:0">Bachelor of Engineering, Computer Science — Visvesvaraya Technological University, 2019.</p>
+
+        <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-primary" href={withBase("/")}>Back to profile</a>
+          <a class="btn" href={`mailto:${profile.email}`}>Email me</a>
+        </div>
+        <p class="small muted" style="margin-top:14px">
+          Print this page for a one-document version: every number on it also appears inside the repositories, with the
+          commit, issue or release that produced it.
+        </p>
+      </div>
+    </div>
+  </div>
+</Gh>

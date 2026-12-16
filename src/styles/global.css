@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+body {
+  font-family: "Roboto", Arial, sans-serif;
+}
+.google-logo-text {
+  font-family: "Product Sans", "Roboto", sans-serif;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

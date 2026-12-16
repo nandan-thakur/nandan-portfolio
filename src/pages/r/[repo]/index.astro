@@ -1,0 +1,87 @@
+---
+import Gh from "../../../layouts/Gh.astro";
+import { repos, profile } from "../../../data/gh";
+import { withBase } from "../../../lib/base";
+
+export function getStaticPaths() {
+  return repos.map((r) => ({ params: { repo: r.slug }, props: { repo: r } }));
+}
+const { repo } = Astro.props;
+const description = `${repo.company} — ${repo.role} (${repo.period}). ${repo.blurb}`;
+---
+
+<Gh title={`${repo.owner}/${repo.name} — Nandan Thakur`} description={description} repoSlug={repo.slug} tab="">
+  <div class="rgrid">
+    <div>
+      <div class="card">
+        <div class="card-head"><b>README.md</b><span style="margin-left:auto">{repo.company}</span></div>
+        <div class="card-body readme">
+          <h2>{repo.readme.heading}</h2>
+          {repo.readme.body.map((p) => <p>{p}</p>)}
+          <div class="jobgrid" style="margin-top:16px">
+            <div class="jobcard"><b>{repo.period}</b><span>period</span></div>
+            <div class="jobcard"><b>{repo.langs[0].name} · {repo.langs[0].pct}%</b><span>main language</span></div>
+            <div class="jobcard"><b>{repo.pulls.length}</b><span>merged pull requests</span></div>
+            <div class="jobcard"><b>{repo.issues.length}</b><span>issues found and closed</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><b>Files</b><span style="margin-left:auto">{repo.files.length} paths</span></div>
+        <div class="filetree">
+          {repo.files.map((f) => (
+            <div class="ftrow"><span class="fn">{f.path}</span><span class="fnote">{f.note}</span></div>
+          ))}
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><b>{repo.commits.length} commits</b><span style="margin-left:auto">each one a shipped change</span></div>
+        <div class="commits">
+          {repo.commits.map((c) => (
+            <div class="commit">
+              <span class="sha">{c.sha}</span>
+              <span class="msg">{c.msg}</span>
+              <span class="when">{c.when}</span>
+              <span class="stat">{c.stat}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-box">
+        <h3>About</h3>
+        <p class="small" style="margin:0 0 10px">{repo.blurb}</p>
+        <div class="kv"><span>Role</span><b>{repo.role}</b></div>
+        <div class="kv"><span>Period</span><b>{repo.period}</b></div>
+        <div class="kv"><span>Result</span><b>{repo.outcome}</b></div>
+      </div>
+      <div class="side-box">
+        <h3>Languages</h3>
+        <div class="langbar">
+          {repo.langs.map((l) => <i style={`width:${l.pct}%;background:${l.color}`}></i>)}
+        </div>
+        <div class="langlegend">
+          {repo.langs.map((l) => (
+            <span><span class="ldot" style={`background:${l.color}`}></span>{l.name} {l.pct}%</span>
+          ))}
+        </div>
+      </div>
+      <div class="side-box">
+        <h3>Stack</h3>
+        <div class="stack">
+          {repo.stack.map((s) => <span class="label tone-grey">{s}</span>)}
+        </div>
+      </div>
+      <div class="side-box">
+        <h3>Contact</h3>
+        <div class="kv"><span>Email</span><b><a href={`mailto:${profile.email}`}>write</a></b></div>
+        <div class="kv"><span>Résumé</span><b><a href={withBase("/resume/")}>PDF</a></b></div>
+        <div class="kv"><span>LinkedIn</span><b><a href={profile.linkedin}>in/nandan-thakur</a></b></div>
+      </div>
+    </aside>
+  </div>
+</Gh>

@@ -1,0 +1,101 @@
+---
+import { withBase } from "../lib/base";
+
+const pages = [
+  { name: "Profile (home)", path: "/" },
+  { name: "Repo · Code", path: "/r/american-express/" },
+  { name: "Repo · Issues", path: "/r/american-express/issues/" },
+  { name: "Repo · Pull requests", path: "/r/american-express/pulls/" },
+  { name: "Repo · Actions", path: "/r/american-express/actions/" },
+  { name: "Repo · Releases", path: "/r/american-express/releases/" },
+  { name: "Résumé", path: "/resume/" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Review sheet — every page, both widths, both themes</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0; background: #0b0d10; color: #e6edf3;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      }
+      header { padding: 28px 28px 8px; }
+      h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: -0.01em; }
+      p { margin: 0; color: #8d96a0; font-size: 13px; }
+      .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: #8d96a0; }
+      .legend b { color: #e6edf3; font-weight: 600; }
+      .block { padding: 26px 28px 10px; border-top: 1px solid #21262d; margin-top: 18px; }
+      .block h2 { font-size: 15px; margin: 0 0 2px; }
+      .block .path { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; color: #6e7681; }
+      .grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; margin-top: 14px; }
+      .panel { min-width: 0; background: #111418; border: 1px solid #21262d; border-radius: 8px; padding: 10px; }
+      .panel .cap { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8d96a0; margin-bottom: 8px; }
+      .frame { overflow: hidden; border-radius: 6px; border: 1px solid #21262d; background: #fff; }
+      .frame.desktop { width: 100%; aspect-ratio: 1280 / 760; position: relative; }
+      .frame.desktop iframe { width: 1280px; height: 760px; transform: scale(0.44); transform-origin: top left; border: 0; }
+      .frame.mobile { width: 242px; height: 508px; margin: 0 auto; position: relative; }
+      .frame.mobile iframe { width: 390px; height: 820px; transform: scale(0.62); transform-origin: top left; border: 0; }
+      .mobrow { display: flex; gap: 18px; }
+      @media (max-width: 900px) {
+        .grid { grid-template-columns: 1fr; }
+        .frame.desktop iframe { transform: scale(0.29); }
+        .frame.desktop { aspect-ratio: 1280 / 460; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Review sheet — every page, desktop and phone, light and dark</h1>
+      <p>Seven pages. Each block shows the same page four ways. Scroll, or open any frame on its own.</p>
+      <div class="legend">
+        <span><b>Left column</b> desktop 1280</span>
+        <span><b>Right column</b> phone 390</span>
+        <span><b>Top row</b> light</span>
+        <span><b>Bottom row</b> dark</span>
+      </div>
+    </header>
+
+    {pages.map((pg) => (
+      <section class="block">
+        <h2>{pg.name}</h2>
+        <div class="path">{pg.path}</div>
+        <div class="grid">
+          <div class="panel">
+            <div class="cap">Desktop · light</div>
+            <div class="frame desktop">
+              <iframe src={`${withBase(pg.path)}?theme=light`} loading="lazy" title={`${pg.name} desktop light`}></iframe>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="cap">Phone · light</div>
+            <div class="mobrow">
+              <div class="frame mobile">
+                <iframe src={`${withBase(pg.path)}?theme=light`} loading="lazy" title={`${pg.name} phone light`}></iframe>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="cap">Desktop · dark</div>
+            <div class="frame desktop">
+              <iframe src={`${withBase(pg.path)}?theme=dark`} loading="lazy" title={`${pg.name} desktop dark`}></iframe>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="cap">Phone · dark</div>
+            <div class="mobrow">
+              <div class="frame mobile">
+                <iframe src={`${withBase(pg.path)}?theme=dark`} loading="lazy" title={`${pg.name} phone dark`}></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    ))}
+  </body>
+</html>

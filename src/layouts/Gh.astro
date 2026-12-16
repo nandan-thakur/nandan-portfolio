@@ -1,0 +1,339 @@
+---
+import { withBase } from "../lib/base";
+import { profile, tabs, bySlug } from "../data/gh";
+
+interface Props {
+  title: string;
+  description: string;
+  repoSlug?: string;
+  tab?: string;
+}
+const { title, description, repoSlug, tab = "" } = Astro.props;
+const repo = repoSlug ? bySlug(repoSlug) : undefined;
+const base = withBase("/");
+const repoUrl = (slug: string, t = "") => withBase(`/r/${slug}/${t ? t + "/" : ""}`);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <style is:global>
+      :root {
+        --bg: #ffffff;
+        --canvas: #f6f8fa;
+        --border: #d0d7de;
+        --border2: #d8dee4;
+        --fg: #1f2328;
+        --muted: #59636e;
+        --dim: #6e7681;
+        --accent: #0969da;
+        --green: #1a7f37;
+        --purple: #8250df;
+        --dark: #24292f;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+      /* top nav */
+      .topnav { background: var(--dark); color: #fff; }
+      .topnav .wrap { display: flex; align-items: center; gap: 14px; height: 56px; }
+      .mark {
+        width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--dark);
+        font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; flex: none;
+      }
+      .navname { font-weight: 600; font-size: 13.5px; color: #fff; }
+      .navlinks { margin-left: auto; display: flex; gap: 4px; }
+      .navlinks a {
+        color: #d0d7de; font-size: 12.5px; padding: 10px 10px; border-radius: 6px; min-height: 40px;
+        display: flex; align-items: center;
+      }
+      .navlinks a:hover { background: #30363d; text-decoration: none; color: #fff; }
+      .navlinks a.on { background: #30363d; color: #fff; }
+
+      /* repo header */
+      .repohead { border-bottom: 1px solid var(--border); background: var(--canvas); }
+      .repohead .wrap { padding-top: 14px; }
+      .crumb { font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .crumb a { color: var(--accent); }
+      .crumb .sep { color: var(--muted); }
+      .crumb .name { color: var(--accent); font-weight: 600; }
+      .pub { border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 1px 7px; font-size: 11px; background: #fff; }
+      .tabs { display: flex; gap: 2px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tab {
+        padding: 10px 12px; font-size: 13px; color: var(--fg); border-bottom: 2px solid transparent;
+        white-space: nowrap; display: flex; align-items: center; gap: 7px; min-height: 44px;
+      }
+      .tab:hover { text-decoration: none; background: #eaeef2; border-radius: 6px 6px 0 0; }
+      .tab.on { border-bottom-color: #fd8c73; font-weight: 600; }
+      .count { background: #eaeef2; border-radius: 999px; padding: 0 6px; font-size: 11px; color: var(--muted); font-weight: 500; }
+
+      /* generic */
+      .page { padding: 24px 0 64px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        border: 1px solid var(--border); border-radius: 6px; padding: 0 14px; min-height: 44px;
+        font-size: 13px; font-weight: 500; background: var(--canvas); color: var(--fg);
+      }
+      .btn:hover { background: #eaeef2; text-decoration: none; }
+      .btn-primary { background: #1f883d; border-color: #1a7f37; color: #fff; font-weight: 600; }
+      .btn-primary:hover { background: #1a7f37; color: #fff; }
+      .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+      .pill-open { background: #dafbe1; color: var(--green); border: 1px solid #a7e3b8; }
+      .pill-closed { background: #fbefff; color: var(--purple); border: 1px solid #e0c8ff; }
+      .label { font-size: 11px; border-radius: 999px; padding: 1px 8px; border: 1px solid transparent; font-weight: 500; white-space: nowrap; }
+      .tone-blue { background: #ddf4ff; color: #0969da; border-color: #b6e3ff; }
+      .tone-green { background: #dafbe1; color: #1a7f37; border-color: #a7e3b8; }
+      .tone-purple { background: #fbefff; color: #8250df; border-color: #e0c8ff; }
+      .tone-amber { background: #fff8c5; color: #9a6700; border-color: #f0d98a; }
+      .tone-red { background: #ffebe9; color: #cf222e; border-color: #ffcecb; }
+      .tone-grey { background: #eaeef2; color: #59636e; border-color: #d0d7de; }
+      .card { border: 1px solid var(--border); border-radius: 6px; }
+      .card-head { background: var(--canvas); border-bottom: 1px solid var(--border); padding: 8px 14px; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .card-head b { color: var(--fg); }
+      .card-body { padding: 16px; }
+      .h2 { font-size: 18px; font-weight: 600; margin: 0 0 12px; letter-spacing: -0.01em; }
+      .muted { color: var(--muted); }
+      .small { font-size: 12.5px; }
+      .stack { display: flex; gap: 6px; flex-wrap: wrap; }
+
+      /* profile */
+      .pgrid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; align-items: start; }
+      .avatar {
+        width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--border);
+        background: radial-gradient(circle at 30% 25%, #2f81f7, #a371f7 62%, #0d1117);
+        display: flex; align-items: center; justify-content: center; color: #fff; font-size: 68px; font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+      .pname { font-size: 24px; font-weight: 600; margin: 16px 0 0; letter-spacing: -0.02em; }
+      .phandle { font-size: 17px; color: var(--muted); font-weight: 300; }
+      .pbio { font-size: 14px; margin: 12px 0; }
+      .pmeta { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); margin-bottom: 6px; overflow-wrap: anywhere; }
+      .pmeta b { color: var(--fg); }
+      .pbtns { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+      .pins { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .pin { border: 1px solid var(--border); border-radius: 6px; padding: 12px; background: #fff; }
+      .pin:hover { border-color: #afb8c1; text-decoration: none; }
+      .pin-name { font-size: 13.5px; font-weight: 600; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+      .pin-desc { font-size: 12px; color: var(--muted); margin: 6px 0 10px; min-height: 34px; }
+      .pin-foot { font-size: 11.5px; color: var(--dim); display: flex; align-items: center; gap: 6px; }
+      .ldot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+      .langbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+      .langbar i { display: block; height: 100%; }
+      .langlegend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+      .langlegend span { display: flex; align-items: center; gap: 5px; }
+      .cgrid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 3px; }
+      .cgrid i { width: 100%; aspect-ratio: 1; border-radius: 2px; background: #ebedf0; }
+      .cgrid i.l1 { background: #9be9a8; } .cgrid i.l2 { background: #40c463; }
+      .cgrid i.l3 { background: #30a14e; } .cgrid i.l4 { background: #216e39; }
+      .recruiter { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; }
+
+      /* repo page */
+      .rgrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+      .filetree { font-size: 13px; }
+      .ftrow { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--border2); }
+      .ftrow:last-child { border-bottom: none; }
+      .ftrow .fn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+      .ftrow .fnote { margin-left: auto; color: var(--dim); font-size: 11.5px; text-align: right; }
+      .readme { font-size: 14px; }
+      .readme h2 { font-size: 22px; font-weight: 600; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); letter-spacing: -0.01em; }
+      .readme p { margin: 0 0 12px; line-height: 1.7; }
+      .commits { font-size: 13px; }
+      .commit { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--border2); }
+      .commit:last-child { border-bottom: none; }
+      .commit .msg { flex: 1; min-width: 0; }
+      .commit .sha { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--dim); }
+      .commit .when { font-size: 11.5px; color: var(--dim); white-space: nowrap; }
+      .commit .stat { font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .side-box { border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 16px; }
+      .side-box h3 { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+      .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); padding: 4px 0; }
+      .kv b { color: var(--fg); font-weight: 600; text-align: right; }
+
+      /* lists: issues, pulls */
+      .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+      .fakeinput { flex: 1; min-width: 200px; border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; font-size: 12.5px; color: var(--muted); background: var(--canvas); }
+      .item { border-bottom: 1px solid var(--border2); padding: 14px 4px; }
+      .item-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+      .item-meta { font-size: 11.5px; color: var(--muted); margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+      .item-body { margin-top: 10px; font-size: 13px; color: #3d444d; }
+      .item-body p { margin: 0 0 8px; }
+      .result { border-left: 3px solid var(--green); padding: 6px 0 6px 12px; font-size: 13px; color: #1f2328; }
+      .diff { border: 1px solid var(--border); border-radius: 6px; overflow-x: auto; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.7; margin-top: 10px; }
+      .diff div { padding: 0 12px; white-space: pre; }
+      .diff .add { background: #e6ffec; } .diff .del { background: #ffebe9; }
+      .jobgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+      .jobcard { border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+      .jobcard b { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+      .jobcard span { font-size: 11px; color: var(--dim); }
+      .tick { color: var(--green); font-weight: 700; }
+      .logbox { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+      .log { background: #0d1117; color: #c9d1d9; padding: 12px 14px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.9; overflow-x: auto; }
+      .log .t { color: #6e7681; } .log .g { color: #3fb950; }
+      .release { border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 12px; }
+      .release h3 { margin: 0 0 2px; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .tag { background: #ddf4ff; color: #0969da; border: 1px solid #b6e3ff; border-radius: 999px; padding: 1px 9px; font-size: 11.5px; font-weight: 600; }
+      .release ul { margin: 10px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+      .upgrade { margin-top: 12px; background: var(--canvas); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-size: 12.5px; }
+      .upgrade b { display: block; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+      .foot { border-top: 1px solid var(--border); margin-top: 40px; padding: 18px 0 40px; font-size: 12px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; }
+
+
+      /* GitHub dark */
+      [data-theme="dark"] {
+        --bg: #0d1117; --canvas: #161b22; --border: #30363d; --border2: #21262d;
+        --fg: #e6edf3; --muted: #8d96a0; --dim: #6e7681; --accent: #4493f8;
+        --green: #3fb950; --purple: #a371f7; --dark: #010409;
+      }
+      [data-theme="dark"] .topnav { background: #010409; border-bottom: 1px solid #30363d; }
+      [data-theme="dark"] .mark { background: #e6edf3; color: #010409; }
+      [data-theme="dark"] .pin { background: var(--canvas); }
+      [data-theme="dark"] .pin:hover { border-color: #8b949e; }
+      [data-theme="dark"] .btn:hover, [data-theme="dark"] .tab:hover { background: #21262d; }
+      [data-theme="dark"] .count { background: #30363d; color: #8d96a0; }
+      [data-theme="dark"] .pub { background: transparent; }
+      [data-theme="dark"] .tone-blue { background: #121d2f; color: #4493f8; border-color: #1f6feb; }
+      [data-theme="dark"] .tone-green { background: #12261e; color: #3fb950; border-color: #238636; }
+      [data-theme="dark"] .tone-purple { background: #1e1230; color: #a371f7; border-color: #8957e5; }
+      [data-theme="dark"] .tone-amber { background: #2b2410; color: #d29922; border-color: #9e6a03; }
+      [data-theme="dark"] .tone-red { background: #2d1214; color: #f85149; border-color: #da3633; }
+      [data-theme="dark"] .tone-grey { background: #21262d; color: #8d96a0; border-color: #30363d; }
+      [data-theme="dark"] .pill-open { background: #12261e; color: #3fb950; border-color: #238636; }
+      [data-theme="dark"] .pill-closed { background: #1e1230; color: #a371f7; border-color: #8957e5; }
+      [data-theme="dark"] .tag { background: #121d2f; color: #4493f8; border-color: #1f6feb; }
+      [data-theme="dark"] .diff .add { background: #12261e; }
+      [data-theme="dark"] .diff .del { background: #25171c; }
+      [data-theme="dark"] .cgrid i { background: #161b22; }
+      [data-theme="dark"] .cgrid i.l1 { background: #0e4429; }
+      [data-theme="dark"] .cgrid i.l2 { background: #006d32; }
+      [data-theme="dark"] .cgrid i.l3 { background: #26a641; }
+      [data-theme="dark"] .cgrid i.l4 { background: #39d351; }
+      [data-theme="dark"] .item-body, [data-theme="dark"] .result { color: #c9d1d9; }
+      [data-theme="dark"] .fakeinput { background: #161b22; }
+      [data-theme="dark"] .logbox { border-color: #30363d; }
+      .theme-toggle {
+        border: 1px solid #444c56; background: transparent; color: #d0d7de; border-radius: 6px;
+        min-width: 44px; min-height: 40px; font-size: 12.5px; cursor: pointer; margin-left: 8px;
+      }
+      .theme-toggle:hover { background: #30363d; }
+
+      @media (max-width: 900px) {
+        .wrap { padding: 0 16px; }
+        .foot a, .pmeta a { min-height: 44px; display: inline-flex; align-items: center; }
+        .navlinks a { min-height: 44px; }
+        .topnav .wrap { height: 52px; gap: 10px; }
+        .navlinks a { padding: 10px 8px; font-size: 12px; }
+        .pgrid, .rgrid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+        .avatar { width: 120px; font-size: 34px; }
+        .pname { font-size: 20px; margin-top: 10px; }
+        .pins { grid-template-columns: minmax(0, 1fr); }
+        .jobgrid { grid-template-columns: 1fr 1fr; }
+        .pin-desc { min-height: 0; }
+        .pbtns { flex-direction: row; flex-wrap: wrap; }
+        .pbtns .btn { flex: 1 1 44%; }
+        .commit { flex-wrap: wrap; gap: 6px; }
+        .commit .when, .commit .stat { font-size: 11px; }
+      }
+      @media (max-width: 420px) {
+        .navname { display: none; }
+        .navlinks { gap: 0; }
+        .navlinks a { padding: 0 6px; font-size: 11.5px; }
+        .navlinks a[href^="https://linkedin"] { display: none; }
+        .theme-toggle { min-width: 40px; margin-left: 2px; }
+        .pgrid { gap: 14px; }
+        .cgrid { gap: 2px; }
+        .jobgrid { grid-template-columns: 1fr; }
+      }
+    </style>
+    <script is:inline>
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search).get("theme");
+          var saved = localStorage.getItem("gh-theme");
+          var t = q || saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.dataset.theme = t;
+        } catch (e) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="topnav">
+      <div class="wrap">
+        <a href={base} class="mark" aria-label="Nandan Thakur — home">NT</a>
+        <a href={base} class="navname">nandan-thakur</a>
+        <nav class="navlinks">
+          <a href={base} class:list={[{ on: !repoSlug }]}>Overview</a>
+          <a href={withBase("/resume/")} class:list={[{ on: Astro.url.pathname.includes("/resume") }]}>Résumé</a>
+          <a href={`mailto:${profile.email}`}>Email</a>
+          <a href={profile.linkedin} rel="me">LinkedIn</a>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme">◐</button>
+        </nav>
+      </div>
+    </header>
+
+    {repo && (
+      <div class="repohead">
+        <div class="wrap">
+          <div class="crumb">
+            <a href={base}>{profile.handle}</a>
+            <span class="sep">/</span>
+            <a href={repoUrl(repo.slug)} class="name">{repo.name}</a>
+            <span class="pub">Public</span>
+          </div>
+          <nav class="tabs">
+            {tabs.map((t) => (
+              <a href={repoUrl(repo.slug, t.key)} class:list={["tab", { on: t.key === tab }]}>
+                {t.label}
+                {t.key === "issues" && <span class="count">{repo.issues.length}</span>}
+                {t.key === "pulls" && <span class="count">{repo.pulls.length}</span>}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
+    )}
+
+    <main class="wrap page">
+      <slot />
+    </main>
+
+    <footer class="wrap foot">
+      <span>Nandan Thakur · {profile.location}</span>
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      <a href={profile.linkedin}>linkedin.com/in/nandan-thakur</a>
+      <a href={profile.github}>github.com/nandan-thakur</a>
+      <a href={withBase("/resume/")}>Résumé</a>
+    </footer>
+    <script is:inline>
+      (function () {
+        var b = document.getElementById("theme-toggle");
+        if (!b) return;
+        b.addEventListener("click", function () {
+          var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          document.documentElement.dataset.theme = next;
+          try { localStorage.setItem("gh-theme", next); } catch (e) {}
+        });
+      })();
+    </script>
+  </body>
+</html>

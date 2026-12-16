@@ -1,0 +1,146 @@
+---
+import { withBase } from '../lib/base';
+import { profileData, EMAIL, siteUrl } from '../data/profile';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  noIndex?: boolean;
+}
+
+const { title, description, path = '/', schema, noIndex = false } = Astro.props;
+const canonical = siteUrl(path);
+const ogImage = siteUrl('/images/meta.png');
+
+const linkedIn = profileData.socials.find((s) => s.name === 'LinkedIn')?.url;
+const github = profileData.socials.find((s) => s.name === 'GitHub')?.url;
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profileData.name,
+  url: siteUrl('/'),
+  jobTitle: 'Software Engineer III',
+  description: profileData.summary,
+  email: `mailto:${EMAIL}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Bengaluru',
+    addressCountry: 'IN',
+  },
+  worksFor: { '@type': 'Organization', name: 'American Express' },
+  sameAs: [linkedIn, github].filter(Boolean),
+  knowsAbout: [
+    'Agentic AI', 'LangGraph', 'LangChain', 'Model Context Protocol (MCP)',
+    'Retrieval-Augmented Generation', 'Distributed Systems',
+    'Event-Driven Architecture', 'Java', 'Spring Boot', 'Vert.x', 'React',
+    'TypeScript', 'Microservices', 'FastAPI', 'PostgreSQL', 'RabbitMQ',
+  ],
+};
+
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/about/', label: 'About' },
+  { href: '/experience/', label: 'Experience' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/agentic-ai/', label: 'Agentic AI' },
+  { href: '/distributed-systems/', label: 'Distributed Systems' },
+  { href: '/contact/', label: 'Contact' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profileData.name} />
+    {noIndex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href={withBase('/myicon2.png')} />
+    <link rel="shortcut icon" href={withBase('/favicon.ico')} />
+    <meta name="theme-color" content="#420fe7" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={`${profileData.name} — Software Engineer III`} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${profileData.name} — Software Engineer III | Agentic AI`} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body class="bg-white text-[#202124] antialiased">
+    <header class="sticky top-0 z-40 border-b border-[#dadce0] bg-white">
+      <div class="mx-auto w-full max-w-5xl px-4 sm:px-6">
+        <div class="flex h-14 items-center gap-4">
+          <a href={withBase('/')} class="shrink-0 text-lg font-medium tracking-tight text-[#202124] hover:text-[#1a73e8]">{profileData.name}</a>
+          <span class="hidden truncate text-xs text-[#5f6368] md:block">Software Engineer III · Agentic AI · Bengaluru</span>
+          <nav class="ms-auto hidden items-center gap-0.5 text-sm md:flex" aria-label="Primary">
+            {nav.slice(1).map((item) => (
+              <a href={withBase(item.href)} class="rounded px-2.5 py-1.5 text-[#3c4043] hover:bg-[#f1f3f4] hover:text-[#1a73e8]">{item.label}</a>
+            ))}
+            <a href={withBase('/resume.pdf')} download class="ms-2 rounded bg-[#1a73e8] px-3.5 py-1.5 font-medium text-white hover:bg-[#1557b0]">
+              Résumé
+            </a>
+          </nav>
+        </div>
+        <nav class="-mx-1 flex h-10 items-center gap-0.5 overflow-x-auto text-sm [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden" aria-label="Primary mobile">
+          {nav.slice(1).map((item) => (
+            <a href={withBase(item.href)} class="shrink-0 rounded px-2.5 py-1.5 text-[#3c4043]">{item.label}</a>
+          ))}
+          <a href={withBase('/resume.pdf')} download class="ms-1 shrink-0 rounded bg-[#1a73e8] px-3 py-1 font-medium text-white">Résumé</a>
+        </nav>
+      </div>
+    </header>
+
+    <main><slot /></main>
+
+    <footer class="mt-16 border-t border-gray-200 bg-[#f8f9fa]">
+      <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="text-lg font-medium text-[#202124]">Interested in working together?</p>
+            <p class="text-sm text-[#5f6368]">Bengaluru-based · open to remote and hybrid roles · usually replies within a day.</p>
+          </div>
+          <div class="flex gap-3">
+            <a href={withBase('/resume.pdf')} download class="rounded border border-[#dadce0] bg-white px-4 py-2 text-sm font-medium text-[#1a73e8] hover:bg-[#f1f3f4]">
+              Download résumé (PDF)
+            </a>
+            <a href={`mailto:${EMAIL}`} class="rounded bg-[#1a73e8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1557b0]">
+              Email me
+            </a>
+          </div>
+        </div>
+        <nav class="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-gray-200 pt-5 text-sm text-[#3c4043]" aria-label="Footer">
+          {nav.map((item) => <a href={withBase(item.href)} class="hover:text-[#1a73e8] hover:underline">{item.label}</a>)}
+          {linkedIn && <a href={linkedIn} target="_blank" rel="noopener noreferrer" class="hover:text-[#1a73e8] hover:underline">LinkedIn</a>}
+          {github && <a href={github} target="_blank" rel="noopener noreferrer" class="hover:text-[#1a73e8] hover:underline">GitHub</a>}
+          <span class="ms-auto text-xs text-gray-500">© {new Date().getFullYear()} {profileData.name}</span>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

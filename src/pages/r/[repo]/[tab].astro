@@ -1,0 +1,139 @@
+---
+import Gh from "../../../layouts/Gh.astro";
+import { repos, profile } from "../../../data/gh";
+import { withBase } from "../../../lib/base";
+
+export function getStaticPaths() {
+  const tabsOut = ["issues", "pulls", "actions", "releases"];
+  return repos.flatMap((r) => tabsOut.map((tab) => ({ params: { repo: r.slug, tab }, props: { repo: r, tab } })));
+}
+const { repo, tab } = Astro.props as { repo: (typeof repos)[number]; tab: string };
+const labels: Record<string, string> = {
+  issues: `Issues · ${repo.owner}/${repo.name}`,
+  pulls: `Pull requests · ${repo.owner}/${repo.name}`,
+  actions: `Actions · ${repo.owner}/${repo.name}`,
+  releases: `Releases · ${repo.owner}/${repo.name}`,
+};
+const description = `${repo.company} — ${labels[tab]}. ${repo.outcome}.`;
+---
+
+<Gh title={`${labels[tab]} — Nandan Thakur`} description={description} repoSlug={repo.slug} tab={tab}>
+  {tab === "issues" && (
+    <div>
+      <div class="toolbar">
+        <span class="fakeinput mono">is:issue is:closed sort:impact</span>
+        <span class="btn">Filters</span>
+        <span class="pill pill-closed" style="min-height:44px;padding:0 14px">{repo.issues.length} Closed</span>
+      </div>
+      {repo.issues.map((i) => (
+        <article class="item">
+          <div class="item-title">✓ {i.title}</div>
+          <div class="stack" style="margin-top:8px">
+            {i.labels.map((l) => <span class:list={["label", `tone-${l.tone}`]}>{l.name}</span>)}
+          </div>
+          <div class="item-meta">
+            <span>#{i.n}</span><span>found by {i.foundBy}</span><span>opened {i.opened}</span><span>closed {i.closed}</span>
+          </div>
+          <div class="item-body">
+            <p>{i.body}</p>
+            <div class="result"><b>Closed as completed.</b> {i.result}</div>
+          </div>
+        </article>
+      ))}
+      <p class="small muted" style="margin-top:16px">
+        Issues are the problems I found, not the tickets I was handed. Each one lists what was wrong, who noticed, and what
+        changed.
+      </p>
+    </div>
+  )}
+
+  {tab === "pulls" && (
+    <div>
+      <div class="toolbar">
+        <span class="fakeinput mono">is:pr is:merged</span>
+        <span class="pill pill-closed" style="min-height:44px;padding:0 14px">{repo.pulls.length} Merged</span>
+      </div>
+      {repo.pulls.map((p) => (
+        <article class="item">
+          <div class="item-title">{p.title} <span class="muted">#{p.n}</span></div>
+          <div class="item-meta">
+            <span class="pill pill-closed" style="padding:1px 8px">Merged</span>
+            <span>nandan-thakur merged {p.merged}</span>
+            <span>{p.files} files</span>
+            <span style="color:var(--green)">+{p.add.toLocaleString()}</span>
+            <span style="color:#cf222e">−{p.del}</span>
+            <span>{p.checks} checks passed</span>
+          </div>
+          <div class="item-body">
+            <p>{p.summary}</p>
+            <div class="diff">
+              {p.diff.map((d) => (
+                <div class={d.startsWith("+") ? "add" : d.startsWith("-") ? "del" : ""}>{d}</div>
+              ))}
+            </div>
+            <div class="item-meta" style="margin-top:10px">
+              <span>Approved by {p.approvals.join(" · ")}</span>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+
+  {tab === "actions" && (
+    <div>
+      <div class="card">
+        <div class="card-head">
+          <b>ci.yml</b> · run on main · <span class="pill pill-open">✓ All jobs passed</span>
+          <span style="margin-left:auto">{repo.company}</span>
+        </div>
+        <div class="card-body">
+          <div class="jobgrid">
+            {repo.jobs.map((j) => (
+              <div class="jobcard"><b><span class="tick">✓</span> {j.name}</b><span>{j.dur}</span></div>
+            ))}
+          </div>
+          {repo.jobs.map((j) => (
+            <div style="margin-bottom:14px">
+              <div class="small muted" style="margin-bottom:6px"><b style="color:var(--fg)">{j.name}</b> · {j.dur}</div>
+              <div class="logbox">
+                <div class="log">
+                  {j.log.map((line) => (
+                    <div class={line.startsWith("✓") ? "g" : line.startsWith(">") ? "" : "t"}>{line}</div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+          <p class="small muted" style="margin:0">
+            These are the checks behind the claims on this page: build, tests, evals and the pipeline itself. The numbers in
+            the logs are the numbers in the README.
+          </p>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {tab === "releases" && (
+    <div>
+      {repo.releases.map((r) => (
+        <div class="release">
+          <h3><span class="tag">{r.tag}</span> {r.name}</h3>
+          <div class="small muted">{r.date} · {r.era}</div>
+          <ul>{r.notes.map((n) => <li>{n}</li>)}</ul>
+          <div class="upgrade"><b>Upgrade note</b>{r.upgrade}</div>
+        </div>
+      ))}
+      <p class="small muted">
+        One release per era. The next one is the repo this release upgraded into.
+      </p>
+    </div>
+  )}
+
+  <aside class="side-box" style="margin-top:20px">
+    <h3>Contact</h3>
+    <div class="kv"><span>Email</span><b><a href={`mailto:${profile.email}`}>{profile.email}</a></b></div>
+    <div class="kv"><span>Résumé</span><b><a href={withBase("/resume/")}>PDF</a></b></div>
+    <div class="kv"><span>LinkedIn</span><b><a href={profile.linkedin}>in/nandan-thakur</a></b></div>
+  </aside>
+</Gh>
