@@ -2,21 +2,13 @@
 import Gh from "../layouts/Gh.astro";
 import Icon from "../components/Icon.astro";
 import { profile, repos, activityByMonth, radar } from "../data/gh";
+import { contributionsTotal, contributionYears, contributionWeeks } from "../data/contributions";
 import { withBase } from "../lib/base";
 
 const title = "Nandan Thakur — software engineer, agentic AI and distributed systems";
 const description =
   "Nandan Thakur, software engineer in Bangalore. 7.4 years across American Express, Thomson Reuters and Mphasis: agentic AI, distributed systems, full-stack. Résumé, work and contact in one page.";
 
-let seed = 7;
-const rnd = () => {
-  seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-  return seed / 0x7fffffff;
-};
-const cells = Array.from({ length: 52 * 7 }, () => {
-  const v = rnd();
-  return v > 0.86 ? 4 : v > 0.68 ? 3 : v > 0.45 ? 2 : v > 0.24 ? 1 : 0;
-});
 
 const r = radar();
 const max = Math.max(r.commits, r.pulls, r.issues, r.reviews, 1);
@@ -114,11 +106,17 @@ const maxMonth = Math.max(...months.map((m) => m.repos.reduce((a, b) => a + b.n 
       </div>
 
       <div class="card" style="margin-top:16px">
-        <div class="card-head"><b>1,842</b> contributions in the last year</div>
+        <div class="card-head"><b>{contributionsTotal}</b> contributions in the last year</div>
         <div class="card-body">
-          <div class="cgrid" aria-hidden="true">{cells.map((v) => <i class:list={[v ? `l${v}` : ""]} />)}</div>
+          <div class="cgrid" aria-hidden="true">
+            {contributionWeeks.map((w) => (
+              <div style="display:grid;grid-template-rows:repeat(7,1fr);gap:3px">
+                {w.split("").map((lvl) => <i class:list={[lvl !== "0" ? `l${lvl}` : ""]} />)}
+              </div>
+            ))}
+          </div>
           <div class="langlegend" style="margin-top:10px">
-            <span>2019 · 412</span><span>2021 · 634</span><span>2023 · 1,140</span><span>2025 · 1,704</span><span>2026 · 1,842</span>
+            {contributionYears.map((y) => <span>{y.year} · {y.n}</span>)}
           </div>
         </div>
       </div>
